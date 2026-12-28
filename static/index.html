@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinical cohort counter</title>
+<style>
+:root{--bg:#fff;--ink:#14232b;--line:#c9d6dc;--accent:#0b6e6a;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#10191e;--ink:#e3eef2;--line:#33454e;--accent:#5cc7bf}}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:0 auto;padding:1.5rem}
+h2{margin-top:2.5rem;font-size:1.15rem;border-bottom:1px solid var(--line)}
+#n{font:700 4rem/1 Georgia,serif;color:var(--accent)}
+label{display:inline-block;margin:0 1rem .8rem 0}select,button{font:inherit;padding:.3rem;max-width:100%}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid var(--line);padding:.3rem}
+</style>
+<h1>Clinical cohort counter</h1>
+<p>Adults with type 2 diabetes who had an HbA1c above 5.7% after starting metformin:</p><div id="n">…</div>
+<h2>Would the answer change?</h2><p>Each row changes one rule. Small differences are never shown.</p><table id="whatif"></table>
+<h2>Count a group of patients</h2>
+<form id="f"><label>Diagnosis code <select name="diagnosis"></select></label><label>Drug <select name="drug"></select></label>
+<label>Lab code <select name="lab"></select></label><label>Lab value above <select name="above"></select></label><button>Count patients</button></form>
+<p id="r" role="status">Choose at least one filter. Counts are rounded to the nearest 10.</p>
+<h2>Data quality</h2><table id="rules"></table><h2>Privacy self-tests</h2><table id="attacks"></table>
+<script>
+const $=s=>document.querySelector(s), get=u=>fetch(u).then(r=>r.json());
+const fill=(el,list)=>["",...list].forEach(v=>el.add(new Option(v===""?"any":v,v)));
+const table=(el,rows)=>rows.forEach(r=>{const tr=el.insertRow();Object.values(r).forEach(v=>tr.insertCell().textContent=v)});
+get("/research-question").then(d=>$("#n").textContent=d.patients??"under 10");
+get("/options").then(o=>{for(const k of["diagnosis","drug","lab"])fill($(`[name=${k}]`),o[k]);const a=$("[name=above]"),lab=$("[name=lab]"),bands=()=>{a.length=0;fill(a,o.bands[lab.value]??[])};lab.onchange=bands;bands()});
+get("/report").then(d=>{table($("#rules"),d.rules);table($("#attacks"),d.attacks);table($("#whatif"),d.sensitivity??[])});
+if(!["127.0.0.1","localhost"].includes(location.hostname))
+  $("h1").insertAdjacentHTML("afterend","<p><b>Online demo: made-up patients only.</b></p>");
+$("#f").onsubmit=async e=>{e.preventDefault();const q={};for(const[k,v]of new FormData(e.target))if(v)q[k]=k==="above"?+v:v;
+const r=await fetch("/count",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(q)}),d=await r.json();
+$("#r").textContent=r.ok?`About ${d.patients} patients`:d.detail};
+</script></html>

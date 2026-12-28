@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: clinical-cohort-counter
+    runtime: docker
+    plan: free
+    healthCheckPath: /

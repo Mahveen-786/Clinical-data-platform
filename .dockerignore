@@ -1,0 +1,10 @@
+data/
+demo_data/
+out/
+*.duckdb
+*.db
+.venv/
+__pycache__/
+.pytest_cache/
+*.csv
+*.key

@@ -1,0 +1,5 @@
+duckdb>=1.2,<2
+fastapi
+uvicorn
+httpx
+pytest
